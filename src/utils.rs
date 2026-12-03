@@ -7,13 +7,12 @@ use std::path::Path;
 use nix::unistd::{self, Uid, Gid};
 use std::ffi::CString;
 use log::info;
-use rustls_pemfile;
 use eyre::{Context, Result, OptionExt};
 use x509_parser::prelude::*;
-use serde_json;
 use crate::CertificateDer;
 use crate::PrivateKeyDer;
 
+#[cfg(test)]
 mod tests;
 
 // blocking

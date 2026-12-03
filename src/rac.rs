@@ -13,8 +13,7 @@ mod rac_dbus {
     #[proxy(
         interface = "io.torizon.Rac1",
         default_service = "io.torizon.Rac1",
-        default_path = "/io/torizon/Rac1",
-        gen_blocking = false
+        default_path = "/io/torizon/Rac1"
     )]
     pub trait Rac {
         fn poll_ras_now(&self, args_json: &str) -> zbus::Result<()>;
@@ -29,7 +28,7 @@ async fn handle_event<T: Serialize + Debug>(
 
     if event.command == "PollRasNow" {
         log::debug!("sending poll_ras_now to RAC");
-        let proxy = RacProxy::new(&conn).await?;
+        let proxy = RacProxy::new(conn).await?;
         let args_json = serde_json::to_string(&event.args)?;
 
         match proxy.poll_ras_now(&args_json).await {

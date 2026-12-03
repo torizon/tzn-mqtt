@@ -1,8 +1,8 @@
 [package]
 name = "tzn-mqtt"
 version = "0.1.0"
-edition = "2021"
-rust-version = "1.75"
+edition = "2024"
+rust-version = "1.98"
 build = "build.rs"
 license = "Apache-2.0"
 homepage = "https://github.com/torizon/tzn-mqtt/"
@@ -13,15 +13,15 @@ color-eyre = "0.6.3"
 eyre = "0.6.12"
 futures-util = "0.3.30"
 log = "0.4.22"
-pretty_env_logger = "0.5.0"
-rumqttc = "0.24.0"
+pretty_env_logger = "0.6.0"
+rumqttc = "0.25.1"
 rustls-pemfile = "2.1.2"
 serde = "1.0.204"
 serde_json = "1.0.120"
 tokio = { version = "1.51.1", features = ["sync", "rt", "signal", "rt-multi-thread"] }
-rustls-native-certs = "0.7.3"
-x509-parser = "0.16.0"
-zbus = { version = "4.4", default-features = false, features = ["tokio"] }
+rustls-native-certs = "0.8.5"
+x509-parser = "0.18.1"
+zbus = { version = "6.6.0", default-features = false, features = ["tokio", "proxy"] }
 nix = { version = "0.29.0", features = ["user"] }
 url = "2.3.1"
 

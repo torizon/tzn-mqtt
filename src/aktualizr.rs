@@ -13,8 +13,7 @@ mod aktualizr_dbus {
     #[proxy(
         interface = "org.uptane.Aktualizr",
         default_service = "org.uptane.Aktualizr",
-        default_path = "/org/uptane/aktualizr",
-        gen_blocking = false
+        default_path = "/org/uptane/aktualizr"
     )]
     pub trait Aktualizr {
         /// Cancel method
@@ -50,7 +49,7 @@ async fn handle_event<T: Serialize + Debug>(
 
     if event.command == "CheckForUpdates" {
         log::debug!("sending check_for_updates to aktualizr args={:?}", event.args);
-        let proxy = AktualizrProxy::new(&conn).await?;
+        let proxy = AktualizrProxy::new(conn).await?;
         match proxy.check_for_updates().await {
             Ok(()) => log::info!("sent check_for_updates request to aktualizr"),
             Err(zbus::Error::MethodError(name, desc, _msg))

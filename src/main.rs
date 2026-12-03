@@ -56,9 +56,14 @@ async fn run() -> Result<()> {
             std::env::var("TZN_CLIENT_KEY").unwrap_or("/var/sota/import/pkey.pem".to_owned());
 
         let mut root_cert_store = rumqttc::tokio_rustls::rustls::RootCertStore::empty();
-        let native_certs = rustls_native_certs::load_native_certs()
-            .context("could not load native root certificates")?;
-        let (added, ignored) = root_cert_store.add_parsable_certificates(native_certs);
+        let native_certs = rustls_native_certs::load_native_certs();
+        for err in &native_certs.errors {
+            warn!("error loading native root certificates: {err}");
+        }
+        if native_certs.certs.is_empty() && !native_certs.errors.is_empty() {
+            eyre::bail!("could not load native root certificates");
+        }
+        let (added, ignored) = root_cert_store.add_parsable_certificates(native_certs.certs);
         debug!("loaded {added} native root certificates, ignored {ignored}");
 
         let client_cert = load_cert(&client_cert_path)?;
@@ -74,7 +79,7 @@ async fn run() -> Result<()> {
     };
 
     if let Err(e) = utils::drop_privileges() {
-        eprintln!("Failed to drop privileges: {}", e);
+        error!("Failed to drop privileges: {e}");
         std::process::exit(1);
     }
 
@@ -111,7 +116,7 @@ async fn run() -> Result<()> {
     let aktualizr_tx = aktualizr::start().await?;
     let rac_tx = rac::start().await?;
 
-    let listeners = vec![rac_tx, aktualizr_tx];
+    let listeners = [rac_tx, aktualizr_tx];
     // let listeners = vec![dbus_server_tx];
 
     loop {
@@ -169,11 +174,12 @@ async fn run() -> Result<()> {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() {
-    if std::env::var("RUST_LOG").is_err() {
-        std::env::set_var("RUST_LOG", "tzn_mqtt=info");
-    }
-
-    pretty_env_logger::init_timed();
+    let mut logger = pretty_env_logger::formatted_timed_builder();
+    match std::env::var("RUST_LOG") {
+        Ok(filters) => logger.parse_filters(&filters),
+        Err(_) => logger.filter_module("tzn_mqtt", log::LevelFilter::Info),
+    };
+    logger.init();
 
     color_eyre::install().expect("could no initialize color_eyre");
 

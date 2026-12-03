@@ -30,7 +30,7 @@ pub(crate) type Result<T> = std::result::Result<T, eyre::Report>;
 async fn run() -> Result<()> {
     log::info!(
         "tzn-mqtt ({}; rustc-{}-{})",
-        env!("VERGEN_GIT_SHA_SHORT"),
+        env!("VERGEN_GIT_SHA"),
         env!("VERGEN_RUSTC_SEMVER"),
         env!("VERGEN_CARGO_TARGET_TRIPLE"),
     );

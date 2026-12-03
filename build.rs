@@ -1,9 +1,11 @@
-use vergen::ShaKind;
-use vergen::{vergen, Config};
+use vergen::{Cargo, Emitter, Rustc};
+use vergen_gitcl::Gitcl;
 
-fn main() {
-    // Generate the default 'cargo:' instruction output
-    let mut config = Config::default();
-    *config.git_mut().sha_kind_mut() = ShaKind::Both;
-    vergen(config).unwrap();
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    Emitter::default()
+        .add_instructions(&Cargo::builder().target_triple(true).build())?
+        .add_instructions(&Rustc::builder().semver(true).build())?
+        .add_instructions(&Gitcl::builder().sha(true).build())?
+        .emit()?;
+    Ok(())
 }

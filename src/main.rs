@@ -7,7 +7,7 @@
 #![warn(clippy::print_stdout)]
 #![warn(clippy::print_stderr)]
 
-use std::{io::ErrorKind, time::Duration};
+use std::time::Duration;
 
 use dbus::ServiceEvent;
 use log::*;
@@ -15,7 +15,7 @@ use log::*;
 use eyre::Context;
 use rumqttc::{
     tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer},
-    ConnectionError,
+    ConnectionError, StateError,
 };
 
 mod dbus;
@@ -132,10 +132,8 @@ async fn run() -> Result<()> {
 
                 event
             }
-            Err(ConnectionError::Io(err))
-                if err.kind() == ErrorKind::ConnectionAborted
-                    && connecting
-                    && connect_retry > 0 =>
+            Err(ConnectionError::MqttState(StateError::ConnectionAborted))
+                if connecting && connect_retry > 0 =>
             {
                 connect_retry -= 1;
                 warn!("server closed the connection, retrying");

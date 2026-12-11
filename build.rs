@@ -1,11 +1,11 @@
-use vergen::{Cargo, Emitter, Rustc};
-use vergen_gitcl::Gitcl;
+use vergen::{CargoBuilder, Emitter, RustcBuilder};
+use vergen_gitcl::GitclBuilder;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     Emitter::default()
-        .add_instructions(&Cargo::builder().target_triple(true).build())?
-        .add_instructions(&Rustc::builder().semver(true).build())?
-        .add_instructions(&Gitcl::builder().sha(true).build())?
+        .add_instructions(&CargoBuilder::default().target_triple(true).build()?)?
+        .add_instructions(&RustcBuilder::default().semver(true).build()?)?
+        .add_instructions(&GitclBuilder::default().sha(true).build()?)?
         .emit()?;
     Ok(())
 }
